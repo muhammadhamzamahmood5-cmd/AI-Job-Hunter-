@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="AI Job Hunter – find your perfect job with AI-powered matching and analysis." />
+  <title>{% block title %}AI Job Hunter{% endblock %}</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Icons (Heroicons via CDN) -->
+  <script src="https://unpkg.com/@heroicons/v1/outline/index.js" defer></script>
+
+  <!-- Main stylesheet -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}" />
+
+  {% block extra_head %}{% endblock %}
+</head>
+
+<body data-theme="dark">
+
+  <!-- ── Navigation ─────────────────────────────────────────────────────── -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-container">
+      <a href="{{ url_for('main.index') }}" class="nav-brand" aria-label="AI Job Hunter Home">
+        <span class="brand-icon">🎯</span>
+        <span class="brand-text">AI Job Hunter</span>
+      </a>
+
+      <ul class="nav-links" id="navLinks" role="navigation" aria-label="Main navigation">
+        <li>
+          <a href="{{ url_for('main.dashboard') }}"
+            class="nav-link {% if request.endpoint == 'main.dashboard' or request.endpoint == 'main.index' %}active{% endif %}">
+            <span class="nav-icon">📊</span> Dashboard
+          </a>
+        </li>
+        <li>
+          <a href="#" class="nav-link" onclick="showComingSoon('Job search will be available in Phase 4.')">
+            <span class="nav-icon">🔍</span> Search Jobs
+          </a>
+        </li>
+        {% if current_user.is_authenticated %}
+        <li>
+          <a href="/resume" class="nav-link {% if 'resume.' in request.endpoint|string %}active{% endif %}">
+            <span class="nav-icon">📄</span> My Resume
+          </a>
+        </li>
+        <li>
+          <a href="#" class="nav-link" onclick="showComingSoon('Saved jobs unlock in Phase 4.')">
+            <span class="nav-icon">❤️</span> Saved Jobs
+          </a>
+        </li>
+        <li>
+          <a href="{{ url_for('auth.profile') }}"
+            class="nav-link {% if request.endpoint == 'auth.profile' %}active{% endif %}">
+            <span class="nav-icon">👤</span> Profile
+          </a>
+        </li>
+        {% endif %}
+      </ul>
+
+      <div class="nav-actions">
+        {% if current_user.is_authenticated %}
+        <a href="{{ url_for('auth.logout') }}" class="btn btn-ghost btn-sm">Sign Out</a>
+        {% else %}
+        <a href="{{ url_for('auth.login') }}" class="btn btn-primary btn-sm">Sign In</a>
+        {% endif %}
+        <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false">
+
+          <span class="toggle-bar"></span>
+          <span class="toggle-bar"></span>
+          <span class="toggle-bar"></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ── Flash Messages ────────────────────────────────────────────────────── -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="flash-container" role="alert" aria-live="polite">
+    {% for category, message in messages %}
+    <div class="flash flash--{{ category }}" id="flash-{{ loop.index }}">
+      <span class="flash-icon">
+        {% if category == 'success' %}✅{% elif category == 'error' or category == 'danger' %}❌{% elif category ==
+        'warning' %}⚠️{% else %}ℹ️{% endif %}
+      </span>
+      <span class="flash-message">{{ message }}</span>
+      <button class="flash-close" onclick="this.parentElement.remove()" aria-label="Dismiss">✕</button>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% endwith %}
+
+  <!-- ── Main Content ──────────────────────────────────────────────────────── -->
+  <main class="main-content" id="main">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- ── Footer ────────────────────────────────────────────────────────────── -->
+  <footer class="footer">
+    <div class="footer-container">
+      <p class="footer-copy">
+        &copy; 2026 <strong>AI Job Hunter</strong>. Built with ❤️ and AI.
+      </p>
+      <p class="footer-note">
+        All job applications are submitted manually by the user.
+      </p>
+    </div>
+  </footer>
+
+  <!-- ── Scripts ───────────────────────────────────────────────────────────── -->
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+
+</html>

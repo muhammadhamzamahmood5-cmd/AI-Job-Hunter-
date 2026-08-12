@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+{% block title %}Dashboard – AI Job Hunter{% endblock %}
+
+{% block content %}
+<div class="page-wrapper">
+
+  <!-- ── Page Header ──────────────────────────────────────────────────────── -->
+  <header class="page-header">
+    <div class="page-header-text">
+      <h1 class="page-title">Dashboard</h1>
+      <p class="page-subtitle">Your AI-powered job search overview</p>
+    </div>
+    <div class="page-header-actions">
+      <button class="btn btn-primary" id="startSearchBtn" onclick="showComingSoon('Job search will be available in Phase 4.')">
+        <span>🔍</span> Find Jobs Now
+      </button>
+    </div>
+  </header>
+
+  <!-- ── Stats Grid ────────────────────────────────────────────────────────── -->
+  <section class="stats-grid" aria-label="Job search statistics">
+
+    <div class="stat-card stat-card--blue">
+      <div class="stat-icon">🔍</div>
+      <div class="stat-body">
+        <span class="stat-value" id="statJobsFound">{{ stats.jobs_found }}</span>
+        <span class="stat-label">Jobs Found</span>
+      </div>
+    </div>
+
+    <div class="stat-card stat-card--green">
+      <div class="stat-icon">⭐</div>
+      <div class="stat-body">
+        <span class="stat-value" id="statExcellent">{{ stats.excellent_matches }}</span>
+        <span class="stat-label">Excellent Matches</span>
+      </div>
+    </div>
+
+    <div class="stat-card stat-card--orange">
+      <div class="stat-icon">❤️</div>
+      <div class="stat-body">
+        <span class="stat-value" id="statSaved">{{ stats.saved_jobs }}</span>
+        <span class="stat-label">Saved Jobs</span>
+      </div>
+    </div>
+
+    <div class="stat-card stat-card--purple">
+      <div class="stat-icon">✅</div>
+      <div class="stat-body">
+        <span class="stat-value" id="statApplied">{{ stats.applied_jobs }}</span>
+        <span class="stat-label">Applied Jobs</span>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ── AI Setup Banner (shown when profile is incomplete) ─────────────────── -->
+  <section class="setup-banner" id="setupBanner">
+    <div class="setup-banner-icon">🚀</div>
+    <div class="setup-banner-content">
+      <h2 class="setup-banner-title">Set up your profile to get started</h2>
+      <p class="setup-banner-desc">
+        Tell us your skills, experience, and preferences so our AI can find and rank the best jobs for you.
+      </p>
+    </div>
+    <div class="setup-banner-actions">
+      <a href="#" class="btn btn-primary" onclick="showComingSoon('Authentication coming in Phase 2.')">
+        Create Account
+      </a>
+      <a href="#" class="btn btn-ghost" onclick="showComingSoon('Authentication coming in Phase 2.')">
+        Sign In
+      </a>
+    </div>
+  </section>
+
+  <!-- ── Recent Matches ────────────────────────────────────────────────────── -->
+  <section class="section" aria-label="Recent job matches">
+    <div class="section-header">
+      <h2 class="section-title">Recent Matches</h2>
+      <a href="#" class="section-link" onclick="showComingSoon('Job search unlocks in Phase 4.')">View all →</a>
+    </div>
+
+    {% if recent_jobs %}
+      <div class="job-grid" id="jobGrid">
+        {% for job in recent_jobs %}
+          {% include "partials/job_card.html" %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <!-- Empty state -->
+      <div class="empty-state" id="emptyState">
+        <div class="empty-state-icon">🎯</div>
+        <h3 class="empty-state-title">No job matches yet</h3>
+        <p class="empty-state-desc">
+          Complete your profile and run a job search to see AI-powered matches here.
+        </p>
+        <div class="empty-state-steps">
+          <div class="step">
+            <span class="step-num">1</span>
+            <span class="step-text">Create your profile</span>
+          </div>
+          <div class="step">
+            <span class="step-num">2</span>
+            <span class="step-text">Upload your resume</span>
+          </div>
+          <div class="step">
+            <span class="step-num">3</span>
+            <span class="step-text">Run AI job search</span>
+          </div>
+          <div class="step">
+            <span class="step-num">4</span>
+            <span class="step-text">Review ranked matches</span>
+          </div>
+        </div>
+      </div>
+    {% endif %}
+  </section>
+
+  <!-- ── Features Preview ───────────────────────────────────────────────────── -->
+  <section class="section features-section" aria-label="Feature highlights">
+    <h2 class="section-title">How It Works</h2>
+    <div class="features-grid">
+
+      <div class="feature-card">
+        <div class="feature-icon">🤖</div>
+        <h3 class="feature-title">AI-Powered Matching</h3>
+        <p class="feature-desc">Our AI compares your skills, experience, and preferences against every job to calculate a precise match score.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">📄</div>
+        <h3 class="feature-title">Resume Analysis</h3>
+        <p class="feature-desc">Upload your PDF or DOCX resume. AI extracts your skills, education, experience, and certifications automatically.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">🔔</div>
+        <h3 class="feature-title">Smart Notifications</h3>
+        <p class="feature-desc">Get email alerts when high-matching jobs appear. Never miss a great opportunity — even while you sleep.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">🔒</div>
+        <h3 class="feature-title">You Apply, You Control</h3>
+        <p class="feature-desc">We find the jobs and provide the original application link. You decide where and when to apply. Always manual.</p>
+      </div>
+
+    </div>
+  </section>
+
+</div>
+
+<!-- Coming Soon Modal -->
+<div class="modal-overlay" id="comingSoonModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+  <div class="modal">
+    <button class="modal-close" onclick="hideModal()" aria-label="Close modal">✕</button>
+    <div class="modal-icon">🚧</div>
+    <h3 class="modal-title" id="modalTitle">Coming Soon</h3>
+    <p class="modal-body" id="modalBody"></p>
+    <button class="btn btn-primary" onclick="hideModal()">Got it</button>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  function showComingSoon(msg) {
+    document.getElementById('modalBody').textContent = msg;
+    const modal = document.getElementById('comingSoonModal');
+    modal.hidden = false;
+    modal.querySelector('.modal-close').focus();
+  }
+  function hideModal() {
+    document.getElementById('comingSoonModal').hidden = true;
+  }
+  // Close modal on overlay click
+  document.getElementById('comingSoonModal').addEventListener('click', function(e) {
+    if (e.target === this) hideModal();
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Profile | AI Job Hunter{% endblock %}
+
+{% block content %}
+<div class="page-wrapper">
+    <header class="page-header">
+        <div class="page-header-text">
+            <h1 class="page-title">Profile Settings</h1>
+            <p class="page-subtitle">Manage your account and preferences.</p>
+        </div>
+    </header>
+
+    <div class="card" style="max-width: 600px;">
+        <form method="POST" action="{{ url_for('auth.profile') }}" class="form-group">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <label class="form-label">Email (cannot be changed)</label>
+            <input class="form-control" type="email" value="{{ current_user.email }}" disabled>
+
+            <label class="form-label" style="margin-top: var(--sp-4);">Full Name</label>
+            <input class="form-control" type="text" name="name" value="{{ current_user.name or '' }}">
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-4); margin-top: var(--sp-4);">
+                <div>
+                    <label class="form-label">City</label>
+                    <input class="form-control" type="text" name="city" value="{{ current_user.city or '' }}">
+                </div>
+                <div>
+                    <label class="form-label">Country</label>
+                    <input class="form-control" type="text" name="country" value="{{ current_user.country or '' }}">
+                </div>
+            </div>
+
+            <label class="form-label" style="margin-top: var(--sp-4);">Desired Job Title</label>
+            <input class="form-control" type="text" name="desired_job_title"
+                value="{{ current_user.desired_job_title or '' }}">
+
+            <label class="form-label" style="margin-top: var(--sp-4);">Preferred Location</label>
+            <input class="form-control" type="text" name="preferred_location"
+                value="{{ current_user.preferred_location or '' }}">
+
+            <label class="form-label" style="margin-top: var(--sp-4);">Work Type</label>
+            <select class="form-control" name="work_type">
+                <option value="">Any</option>
+                <option value="Remote" {% if current_user.work_type=='Remote' %}selected{% endif %}>Remote</option>
+                <option value="Hybrid" {% if current_user.work_type=='Hybrid' %}selected{% endif %}>Hybrid</option>
+                <option value="On-site" {% if current_user.work_type=='On-site' %}selected{% endif %}>On-site</option>
+            </select>
+
+            <button type="submit" class="btn btn-primary" style="margin-top: var(--sp-6);">Save Profile</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+{% block title %}My Resume | AI Job Hunter{% endblock %}
+
+{% block content %}
+<div class="page-wrapper">
+
+    <header class="page-header">
+        <div class="page-header-text">
+            <h1 class="page-title">My Resume</h1>
+            <p class="page-subtitle">Upload your resume to get AI-powered job matches.</p>
+        </div>
+    </header>
+
+    {% if not resume %}
+    <!-- ── Empty State: Upload Form ────────────────────────────────────────── -->
+    <div class="card" style="max-width: 600px; margin: 0 auto; text-align: center; padding: var(--sp-10) var(--sp-6);">
+        <div style="font-size: 3rem; margin-bottom: var(--sp-4);">📄</div>
+        <h2 style="margin-bottom: var(--sp-2);">Upload your resume</h2>
+        <p class="form-hint" style="margin-bottom: var(--sp-6);">Supported formats: PDF, DOCX</p>
+
+        <form method="POST" action="{{ url_for('resume.upload') }}" enctype="multipart/form-data" class="form-group"
+            style="align-items: center;" onsubmit="window.showLoading('Uploading and analyzing resume with AI...')">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="file" name="resume_file" id="resume_file" accept=".pdf,.docx" required class="form-control"
+                style="width: auto;">
+
+            <button type="submit" class="btn btn-primary" style="margin-top: var(--sp-4);">
+                <span class="nav-icon">📤</span> Upload Resume
+            </button>
+        </form>
+    </div>
+    {% else %}
+
+    <!-- ── Resume Exists ─────────────────────────────────────────────────────── -->
+    <div style="display: grid; grid-template-columns: 1fr; gap: var(--sp-6);">
+
+        <!-- File Info Card -->
+        <div class="card"
+            style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--sp-4);">
+            <div style="display: flex; align-items: center; gap: var(--sp-4);">
+                <div
+                    style="font-size: 2.5rem; background: var(--clr-surface); padding: var(--sp-3); border-radius: var(--radius); border: 1px solid var(--clr-border);">
+                    📄</div>
+                <div>
+                    <h3 style="margin-bottom: 2px;">{{ resume.original_filename }}</h3>
+                    <p class="form-hint" style="margin: 0;">
+                        Uploaded: {{ resume.created_at.strftime('%Y-%m-%d') }} &nbsp;|&nbsp;
+                        Type: {{ resume.file_type }} &nbsp;|&nbsp;
+                        Size: {{ (resume.file_size / 1024)|int }} KB
+                    </p>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: var(--sp-2);">
+                <form method="POST" action="{{ url_for('resume.reanalyze') }}"
+                    onsubmit="window.showLoading('Re-analyzing resume with AI...')">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-secondary">Analyze Again</button>
+                </form>
+
+                <button class="btn btn-secondary"
+                    onclick="document.getElementById('replaceForm').hidden = false;">Replace</button>
+
+                <form method="POST" action="{{ url_for('resume.delete') }}"
+                    onsubmit="return confirm('Are you sure you want to permanently delete this resume?');">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-ghost" style="color: var(--clr-red);">Delete</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Hidden Replace Form -->
+        <div class="card" id="replaceForm" hidden style="background: var(--clr-bg-2); border-style: dashed;">
+            <h3 style="margin-bottom: var(--sp-3);">Replace Resume</h3>
+            <form method="POST" action="{{ url_for('resume.upload') }}" enctype="multipart/form-data"
+                style="display: flex; gap: var(--sp-4); align-items: center;"
+                onsubmit="window.showLoading('Replacing and analyzing new resume...')">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="file" name="resume_file" accept=".pdf,.docx" required class="form-control"
+                    style="flex: 1;">
+                <button type="submit" class="btn btn-primary">Upload New Resume</button>
+                <button type="button" class="btn btn-ghost"
+                    onclick="document.getElementById('replaceForm').hidden = true;">Cancel</button>
+            </form>
+        </div>
+
+        <!-- AI Extracted Data -->
+        <h2 class="section-title">Resume Analysis</h2>
+
+        {% if not resume.skills_list and not resume.experience_list and not resume.education_list %}
+        <div class="card" style="background: var(--clr-orange-dim); border-color: rgba(249,115,22,0.3);">
+            <div style="display: flex; gap: var(--sp-3); align-items: flex-start;">
+                <div style="font-size: 1.5rem;">⚠️</div>
+                <div>
+                    <h4 style="color: var(--clr-orange); margin-bottom: var(--sp-1);">Analysis Incomplete</h4>
+                    <p style="margin: 0; font-size: var(--text-sm);">Our AI couldn't extract structured data from this
+                        document. This usually happens if the AI API key is not configured or if the document contains
+                        scanned images without text.</p>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--sp-6);">
+
+            <!-- Summary & Skills -->
+            <div style="display: flex; flex-direction: column; gap: var(--sp-6);">
+                <div class="card">
+                    <h3 style="margin-bottom: var(--sp-3); display: flex; align-items: center; gap: var(--sp-2);">
+                        <span>🎯</span> Professional Summary</h3>
+                    <p style="font-size: var(--text-sm);">{{ resume.summary or 'No summary extracted.' }}</p>
+                </div>
+
+                <div class="card">
+                    <h3 style="margin-bottom: var(--sp-3); display: flex; align-items: center; gap: var(--sp-2);">
+                        <span>💡</span> Skills</h3>
+                    {% if resume.skills_list %}
+                    <div class="skills-list">
+                        {% for skill in resume.skills_list %}
+                        <span class="skill-pill skill-pill--match">{{ skill }}</span>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p style="font-size: var(--text-sm); color: var(--clr-text-muted);">No skills extracted.</p>
+                    {% endif %}
+                </div>
+
+                <div class="card">
+                    <h3 style="margin-bottom: var(--sp-3); display: flex; align-items: center; gap: var(--sp-2);">
+                        <span>🎓</span> Education</h3>
+                    {% if resume.education_list %}
+                    <ul
+                        style="list-style-type: none; padding: 0; display: flex; flex-direction: column; gap: var(--sp-3);">
+                        {% for edu in resume.education_list %}
+                        <li
+                            style="font-size: var(--text-sm); padding-left: var(--sp-3); border-left: 2px solid var(--clr-primary);">
+                            {{ edu }}</li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    <p style="font-size: var(--text-sm); color: var(--clr-text-muted);">No education extracted.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Experience, Projects & Certs -->
+            <div style="display: flex; flex-direction: column; gap: var(--sp-6);">
+                <div class="card">
+                    <h3 style="margin-bottom: var(--sp-3); display: flex; align-items: center; gap: var(--sp-2);">
+                        <span>💼</span> Experience</h3>
+                    {% if resume.experience_list %}
+                    <div style="display: flex; flex-direction: column; gap: var(--sp-4);">
+                        {% for exp in resume.experience_list %}
+                        <div
+                            style="padding-bottom: var(--sp-4); {% if not loop.last %}border-bottom: 1px solid var(--clr-border);{% endif %}">
+                            <h4 style="margin-bottom: 2px;">{{ exp.role }}</h4>
+                            <p
+                                style="font-size: var(--text-xs); color: var(--clr-text-muted); margin-bottom: var(--sp-2);">
+                                {{ exp.company }} &nbsp;|&nbsp; {{ exp.duration }}</p>
+                            <p style="font-size: var(--text-sm); margin: 0;">{{ exp.description }}</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p style="font-size: var(--text-sm); color: var(--clr-text-muted);">No experience extracted.</p>
+                    {% endif %}
+                </div>
+
+                {% if resume.projects_list %}
+                <div class="card">
+                    <h3 style="margin-bottom: var(--sp-3); display: flex; align-items: center; gap: var(--sp-2);">
+                        <span>🚀</span> Projects</h3>
+                    <div style="display: flex; flex-direction: column; gap: var(--sp-4);">
+                        {% for proj in resume.projects_list %}
+                        <div
+                            style="padding-bottom: var(--sp-4); {% if not loop.last %}border-bottom: 1px solid var(--clr-border);{% endif %}">
+                            <h4 style="margin-bottom: 2px;">{{ proj.name }}</h4>
+                            <p style="font-size: var(--text-sm); margin-bottom: var(--sp-2);">{{ proj.description }}</p>
+                            {% if proj.technologies %}
+                            <div class="skills-list" style="margin-top: var(--sp-2);">
+                                {% for tech in proj.technologies %}
+                                <span class="skill-pill"
+                                    style="background: var(--clr-bg-3); border: 1px solid var(--clr-border);">{{ tech
+                                    }}</span>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if resume.certifications_list %}
+                <div class="card">
+                    <h3 style="margin-bottom: var(--sp-3); display: flex; align-items: center; gap: var(--sp-2);">
+                        <span>📜</span> Certifications</h3>
+                    <ul
+                        style="list-style-type: none; padding: 0; display: flex; flex-direction: column; gap: var(--sp-3);">
+                        {% for cert in resume.certifications_list %}
+                        <li
+                            style="font-size: var(--text-sm); padding-left: var(--sp-3); border-left: 2px solid var(--clr-blue);">
+                            {{ cert }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+            </div>
+
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}
